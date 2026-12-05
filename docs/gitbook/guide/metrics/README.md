@@ -15,7 +15,7 @@ Check in this example how to enable metrics on a worker:
 ```typescript
 import { Worker, MetricsTime } from 'bullmq';
 
-const myWorker = new Worker('Paint', {
+const myWorker = new Worker('Paint', async job => paintCar(job), {
   connection,
   metrics: {
     maxDataPoints: MetricsTime.ONE_WEEK * 2,
@@ -30,12 +30,12 @@ You need to use the same setting on all your workers to get consistent metrics.
 In order to query the metrics, use the `getMetrics` method on the `Queue` class. You can choose to gather the metrics for the _completed_ or _failed_ jobs:
 
 ```typescript
-import { Queue } from 'bullmq';
+import { Queue, MetricsTime } from 'bullmq';
 const myQueue = new Queue('Paint', {
   connection,
 });
 
-const metrics = await queue.getMetrics('completed', 0, MetricsTime.ONE_WEEK * 2);
+const metrics = await myQueue.getMetrics('completed', 0, MetricsTime.ONE_WEEK * 2);
 
 /* Returns a Metrics object:
 {
